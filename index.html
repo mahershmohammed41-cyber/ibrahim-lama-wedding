@@ -55,9 +55,14 @@
     </script>
 
     <style>
-        /* Base Luxury Champagne Background */
+        /* Base Luxury Champagne Background with Subtle Royal Watermark Pattern */
         body {
-            background: linear-gradient(160deg, #efe3d3 0%, #eadac6 45%, #e6d4be 100%);
+            background-color: #eadac6;
+            background-image:
+                radial-gradient(circle at 20% 15%, rgba(255, 250, 240, 0.7) 0%, transparent 45%),
+                radial-gradient(circle at 80% 85%, rgba(212, 175, 104, 0.22) 0%, transparent 50%),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23b8924a' stroke-width='0.5' stroke-opacity='0.14'%3E%3Cpath d='M30 0L60 30L30 60L0 30Z'/%3E%3Ccircle cx='30' cy='30' r='8'/%3E%3C/g%3E%3C/svg%3E"),
+                linear-gradient(160deg, #efe3d3 0%, #eadac6 48%, #e2cdb2 100%);
             background-attachment: fixed;
             color: #4a3728;
             font-family: 'Tajawal', sans-serif;
@@ -65,62 +70,148 @@
             min-height: 100vh;
         }
 
-        /* Metallic Antique Gold Text Gradient */
+        /* Metallic Antique Gold Text Gradient with Soft Shimmer */
         .gold-metallic {
-            background: linear-gradient(135deg, #8c6a2b 0%, #d4af68 38%, #f0d799 52%, #b8924a 72%, #7d5b20 100%);
+            background: linear-gradient(120deg, #8c6a2b 0%, #d4af68 28%, #f8e4a8 48%, #b8924a 68%, #7d5b20 100%);
+            background-size: 200% auto;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 1px 2px rgba(74, 53, 22, 0.14));
+            filter: drop-shadow(0 2px 3px rgba(74, 53, 22, 0.16));
+            animation: goldShine 5.5s linear infinite;
         }
 
-        /* Glossy Antique Gold Pill Button */
+        @keyframes goldShine {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        /* Glossy Antique Gold Pill Button with Light Sweep */
         .gold-pill-btn {
+            position: relative;
+            overflow: hidden;
             background: linear-gradient(90deg, #f3e2b5 0%, #d4af68 32%, #b8924a 52%, #d4af68 72%, #f3e2b5 100%);
-            box-shadow: 0 8px 22px rgba(140, 106, 43, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.85);
+            box-shadow: 0 10px 26px rgba(140, 106, 43, 0.34), inset 0 1px 2px rgba(255, 255, 255, 0.9);
             border: 1.5px solid #fcf3da;
             transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
+        .gold-pill-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 65%;
+            height: 100%;
+            background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+            transform: skewX(-22deg);
+            animation: btnSweep 3.8s ease-in-out infinite;
+        }
+        @keyframes btnSweep {
+            0%, 60% { left: -120%; }
+            100% { left: 160%; }
+        }
         .gold-pill-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 26px rgba(140, 106, 43, 0.38), inset 0 1px 3px rgba(255, 255, 255, 0.95);
+            box-shadow: 0 14px 30px rgba(140, 106, 43, 0.42), inset 0 1px 3px rgba(255, 255, 255, 0.95);
         }
         .gold-pill-btn:active {
             transform: translateY(0) scale(0.98);
         }
 
-        /* Opening Gate Overlay */
+        /* 3D Royal Double-Door Opening Gate Overlay */
         #opening-gate {
-            background: radial-gradient(circle at 50% 45%, #fcf5e6 0%, #eed9b7 48%, #d8b580 85%, #c59b62 100%);
-            transition: opacity 0.85s ease-in-out, transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+            perspective: 1400px;
+            background: radial-gradient(circle at 50% 42%, #fdf7eb 0%, #ecd5b0 48%, #d2ab72 86%, #bc9054 100%);
+            transition: opacity 0.9s ease 0.45s;
         }
         #opening-gate.gate-open {
             opacity: 0;
-            transform: scale(1.08);
             pointer-events: none;
         }
+        .gate-door {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 50%;
+            background: linear-gradient(180deg, rgba(253, 249, 240, 0.92) 0%, rgba(238, 217, 183, 0.85) 60%, rgba(212, 175, 104, 0.72) 100%);
+            transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+            backface-visibility: hidden;
+        }
+        .gate-door-right {
+            right: 0;
+            transform-origin: right center;
+            border-left: 1px solid rgba(184, 146, 74, 0.45);
+        }
+        .gate-door-left {
+            left: 0;
+            transform-origin: left center;
+            border-right: 1px solid rgba(184, 146, 74, 0.45);
+        }
+        #opening-gate.gate-open .gate-door-right {
+            transform: rotateY(-105deg);
+            opacity: 0.2;
+        }
+        #opening-gate.gate-open .gate-door-left {
+            transform: rotateY(105deg);
+            opacity: 0.2;
+        }
+        #gate-center-stage {
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+        }
+        #opening-gate.gate-open #gate-center-stage {
+            transform: scale(1.12);
+            opacity: 0;
+        }
 
-        /* Main Luxury Arched Card (Double Gold Border) */
+        /* Main Luxury Arched Card (Double Gold Border + Soft Inner Glow) */
         .arch-card {
-            background-color: #fdfaf3;
-            border-radius: 220px 220px 28px 28px;
-            border: 1.5px solid rgba(184, 146, 74, 0.65);
-            box-shadow: 0 18px 45px rgba(74, 55, 40, 0.13), 0 4px 12px rgba(184, 146, 74, 0.08);
+            background: linear-gradient(180deg, #fffdf8 0%, #fdfaf3 55%, #f9f2e4 100%);
+            border-radius: 220px 220px 30px 30px;
+            border: 1.5px solid rgba(184, 146, 74, 0.72);
+            box-shadow:
+                0 22px 55px rgba(74, 55, 40, 0.16),
+                0 6px 18px rgba(184, 146, 74, 0.14),
+                inset 0 0 32px rgba(212, 175, 104, 0.12);
             position: relative;
         }
         .arch-card-inner {
-            border-radius: 210px 210px 20px 20px;
-            border: 1px solid rgba(212, 175, 104, 0.72);
+            border-radius: 210px 210px 22px 22px;
+            border: 1px solid rgba(212, 175, 104, 0.78);
+            position: relative;
         }
 
         /* Matching Cream Secondary Cards */
         .cream-card {
-            background-color: #fdfaf3;
-            border: 1.5px solid rgba(184, 146, 74, 0.55);
-            box-shadow: 0 12px 30px rgba(74, 55, 40, 0.09);
+            background: linear-gradient(180deg, #fffdf8 0%, #fdfaf3 100%);
+            border: 1.5px solid rgba(184, 146, 74, 0.58);
+            box-shadow: 0 14px 36px rgba(74, 55, 40, 0.11), 0 3px 10px rgba(184, 146, 74, 0.08);
             position: relative;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+        .cream-card:hover {
+            box-shadow: 0 18px 42px rgba(74, 55, 40, 0.14), 0 4px 14px rgba(184, 146, 74, 0.14);
         }
         .cream-card-inner {
-            border: 1px solid rgba(212, 175, 104, 0.45);
+            border: 1px solid rgba(212, 175, 104, 0.48);
+        }
+
+        /* Scroll-Reveal Luxury Transitions */
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(28px) scale(0.985);
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-on-scroll.is-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Subtle Floating Animation for Top Geometric Star */
+        .float-slow {
+            animation: floatSlow 4.5s ease-in-out infinite;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
         }
 
         /* Audio Equalizer Bars */
@@ -166,149 +257,106 @@
 <body class="antialiased selection:bg-gold-light/40 selection:text-espresso">
 
     <!-- =================================================================== -->
+    <!-- AMBIENT FLOATING GOLD DUST & CELEBRATION PARTICLES CANVAS           -->
+    <!-- =================================================================== -->
+    <canvas id="gold-particles" class="fixed inset-0 w-full h-full pointer-events-none z-[5]" aria-hidden="true"></canvas>
+
+    <!-- =================================================================== -->
     <!-- HTML5 AUDIO ELEMENT FOR HUSSAIN AL JASSMI - "ادخلي عمري"            -->
     <!-- =================================================================== -->
     <audio id="bg-music" src="song.mp3" loop playsinline preload="auto"></audio>
 
     <!-- =================================================================== -->
-    <!-- DECORATIVE FLORAL TOP CORNERS (BACKGROUND)                          -->
+    <!-- FLOATING TOP-LEFT AUDIO PILL BUTTON                                 -->
     <!-- =================================================================== -->
-    <div class="fixed top-0 inset-x-0 pointer-events-none z-0 flex justify-between overflow-hidden opacity-85" aria-hidden="true">
-        <!-- Top-Right Soft Rose Arrangement -->
-        <svg class="w-44 sm:w-56 h-44 sm:h-56 -mr-6 -mt-6 drop-shadow-sm" viewBox="0 0 220 220" fill="none">
-            <g fill="#8c9e78" opacity="0.72">
-                <ellipse cx="170" cy="45" rx="28" ry="11" transform="rotate(-25 170 45)"/>
-                <ellipse cx="125" cy="30" rx="24" ry="9" transform="rotate(-10 125 30)"/>
-                <ellipse cx="185" cy="95" rx="26" ry="10" transform="rotate(-60 185 95)"/>
-                <ellipse cx="145" cy="78" rx="22" ry="8" transform="rotate(-40 145 78)"/>
-            </g>
-            <g transform="translate(175, 42)">
-                <circle r="24" fill="#fbf5ee"/>
-                <circle r="17" fill="#f5dfd7"/>
-                <circle r="10" fill="#e6b8b0"/>
-                <circle r="5" fill="#d3968c"/>
-            </g>
-            <g transform="translate(132, 34)">
-                <circle r="18" fill="#fdfaf3"/>
-                <circle r="12" fill="#f2e0c8"/>
-                <circle r="6" fill="#d4af68"/>
-            </g>
-            <g transform="translate(182, 92)">
-                <circle r="19" fill="#f7e2dc"/>
-                <circle r="13" fill="#ecc2b8"/>
-                <circle r="7" fill="#d69c91"/>
-            </g>
-            <g fill="#ffffff" opacity="0.9">
-                <circle cx="104" cy="44" r="3"/>
-                <circle cx="152" cy="112" r="3"/>
-                <circle cx="118" cy="64" r="2.5"/>
-            </g>
-        </svg>
-
-        <!-- Top-Left Soft Rose Arrangement (Mirrored) -->
-        <svg class="w-44 sm:w-56 h-44 sm:h-56 -ml-6 -mt-6 drop-shadow-sm scale-x-[-1]" viewBox="0 0 220 220" fill="none">
-            <g fill="#8c9e78" opacity="0.72">
-                <ellipse cx="170" cy="45" rx="28" ry="11" transform="rotate(-25 170 45)"/>
-                <ellipse cx="125" cy="30" rx="24" ry="9" transform="rotate(-10 125 30)"/>
-                <ellipse cx="185" cy="95" rx="26" ry="10" transform="rotate(-60 185 95)"/>
-                <ellipse cx="145" cy="78" rx="22" ry="8" transform="rotate(-40 145 78)"/>
-            </g>
-            <g transform="translate(175, 42)">
-                <circle r="24" fill="#fbf5ee"/>
-                <circle r="17" fill="#f5dfd7"/>
-                <circle r="10" fill="#e6b8b0"/>
-                <circle r="5" fill="#d3968c"/>
-            </g>
-            <g transform="translate(132, 34)">
-                <circle r="18" fill="#fdfaf3"/>
-                <circle r="12" fill="#f2e0c8"/>
-                <circle r="6" fill="#d4af68"/>
-            </g>
-            <g transform="translate(182, 92)">
-                <circle r="19" fill="#f7e2dc"/>
-                <circle r="13" fill="#ecc2b8"/>
-                <circle r="7" fill="#d69c91"/>
-            </g>
-            <g fill="#ffffff" opacity="0.9">
-                <circle cx="104" cy="44" r="3"/>
-                <circle cx="152" cy="112" r="3"/>
-                <circle cx="118" cy="64" r="2.5"/>
-            </g>
-        </svg>
-    </div>
-
-    <!-- =================================================================== -->
-    <!-- FLOATING CONTROLS: TOP-LEFT AUDIO PILL & BOTTOM-LEFT REPLAY         -->
-    <!-- =================================================================== -->
-    <!-- Top-Left Floating Audio Pill (Always Accessible) -->
     <div class="fixed top-4 left-4 z-[60]">
         <button
-            type="button"
             id="audio-pill-btn"
+            type="button"
             onclick="toggleAudio()"
-            class="bg-ivory/90 backdrop-blur-md hover:bg-ivory text-espresso border border-gold-light/60 shadow-lg rounded-full px-3.5 py-2 flex items-center gap-2.5 transition-all active:scale-95"
             aria-label="تشغيل أو إيقاف الأغنية"
+            class="flex items-center gap-2.5 bg-ivory/95 backdrop-blur-md border border-gold-light/70 rounded-full px-3.5 py-2 shadow-lg hover:shadow-xl transition-all active:scale-95"
         >
-            <!-- Music Notes Icon -->
-            <svg class="w-4 h-4 text-espresso shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Musical Note Icon -->
+            <svg class="w-4 h-4 text-espresso shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M9 18V5l12-2v13"/>
                 <circle cx="6" cy="18" r="3"/>
                 <circle cx="18" cy="16" r="3"/>
             </svg>
 
             <!-- Label -->
-            <span id="audio-label" class="text-xs sm:text-sm font-bold tracking-wide whitespace-nowrap">تشغيل الأغنية</span>
+            <span id="audio-label" class="text-xs sm:text-sm font-bold text-espresso whitespace-nowrap">تشغيل الأغنية</span>
 
-            <!-- Dark Brown Circular Play/Pause Button -->
-            <span class="w-8 h-8 rounded-full bg-espresso text-ivory flex items-center justify-center shadow-inner shrink-0">
-                <svg id="icon-play" class="w-3.5 h-3.5 fill-current mr-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                <svg id="icon-pause" class="w-3.5 h-3.5 fill-current hidden" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            <!-- Circular Play / Pause Icon -->
+            <span class="w-7 h-7 rounded-full bg-espresso text-ivory flex items-center justify-center shadow-inner shrink-0">
+                <svg id="icon-play" class="w-3.5 h-3.5 translate-x-[0.5px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="6 4 20 12 6 20 6 4"/>
+                </svg>
+                <svg id="icon-pause" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <rect x="6" y="4" width="4" height="16" rx="1"/>
+                    <rect x="14" y="4" width="4" height="16" rx="1"/>
+                </svg>
             </span>
 
-            <!-- 5 Animated Gold Equalizer Bars (Left side in RTL) -->
-            <div class="flex items-center gap-[3px] h-5 pl-0.5" aria-hidden="true">
+            <!-- Equalizer Bars -->
+            <span class="flex items-center gap-[3px] h-4 pr-0.5" aria-hidden="true">
                 <span class="eq-bar"></span>
                 <span class="eq-bar"></span>
                 <span class="eq-bar"></span>
                 <span class="eq-bar"></span>
                 <span class="eq-bar"></span>
-            </div>
+            </span>
         </button>
     </div>
 
-    <!-- Bottom-Left Floating Replay Button (Visible on Main Invitation) -->
-    <div id="replay-btn-wrap" class="fixed bottom-5 left-5 z-40 opacity-0 pointer-events-none transition-opacity duration-500">
+    <!-- =================================================================== -->
+    <!-- FLOATING BOTTOM-LEFT REPLAY GATE BUTTON                             -->
+    <!-- =================================================================== -->
+    <div id="replay-btn-wrap" class="fixed bottom-5 left-4 z-40 opacity-0 pointer-events-none transition-all duration-500">
         <button
             type="button"
             onclick="replayGate()"
-            title="إعادة عرض البوابة الافتتاحية"
-            class="w-11 h-11 rounded-full bg-ivory/95 backdrop-blur-sm border border-gold-light/70 shadow-lg text-espresso hover:bg-ivory hover:scale-105 active:scale-95 flex items-center justify-center transition-all"
-            aria-label="إعادة العرض"
+            title="إعادة عرض البوابة"
+            aria-label="إعادة عرض البوابة الافتتاحية"
+            class="w-11 h-11 rounded-full bg-ivory/95 backdrop-blur-md border border-gold-light/75 text-espresso shadow-lg hover:shadow-xl hover:bg-champagne-light/70 flex items-center justify-center transition-all active:scale-95"
         >
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
                 <path d="M3 3v5h5"/>
             </svg>
         </button>
     </div>
 
-    <!-- Dismissible Toast Notification -->
-    <div id="toast-box" class="fixed bottom-5 right-4 left-4 sm:left-auto sm:right-1/2 sm:translate-x-1/2 sm:max-w-md z-[80] opacity-0 translate-y-4 pointer-events-none">
-        <div class="bg-espresso/95 backdrop-blur-md text-ivory border border-gold-light/60 rounded-2xl px-4 py-3 shadow-2xl flex items-start justify-between gap-3 text-xs sm:text-sm leading-relaxed">
-            <span id="toast-text"></span>
-            <button type="button" onclick="hideToast()" class="text-gold-light hover:text-ivory font-bold text-base leading-none px-1 shrink-0" aria-label="إغلاق">×</button>
+    <!-- =================================================================== -->
+    <!-- DISMISSIBLE TOAST NOTIFICATION BOX                                  -->
+    <!-- =================================================================== -->
+    <div id="toast-box" role="status" aria-live="polite" class="fixed bottom-5 right-4 left-4 sm:left-auto sm:right-5 sm:max-w-sm z-[70] opacity-0 translate-y-4 pointer-events-none">
+        <div class="bg-espresso/95 text-ivory border border-gold-light/60 rounded-2xl px-4 py-3 shadow-2xl flex items-start justify-between gap-3">
+            <p id="toast-text" class="text-xs sm:text-sm leading-relaxed"></p>
+            <button
+                type="button"
+                onclick="hideToast()"
+                aria-label="إغلاق التنبيه"
+                class="text-gold-light hover:text-ivory text-lg leading-none shrink-0 px-1"
+            >
+                &times;
+            </button>
         </div>
     </div>
 
     <!-- =================================================================== -->
-    <!-- 1. OPENING GATE SCREEN (INTRO OVERLAY)                              -->
+    <!-- 1. OPENING GATE SCREEN (3D ROYAL DOUBLE-DOOR OVERLAY)               -->
     <!-- =================================================================== -->
     <section id="opening-gate" class="fixed inset-0 z-50 flex flex-col items-center justify-between overflow-hidden px-4 py-6">
+        <!-- 3D Swing Doors Backdrop -->
+        <div class="gate-door gate-door-right pointer-events-none" aria-hidden="true"></div>
+        <div class="gate-door gate-door-left pointer-events-none" aria-hidden="true"></div>
+
         <!-- Spacer for top floating audio pill -->
-        <div class="h-12 w-full"></div>
+        <div class="h-12 w-full relative z-20"></div>
 
         <!-- Center Arched Golden Door -->
-        <div class="relative w-full max-w-[400px] h-[72vh] max-h-[610px] flex flex-col items-center justify-center">
+        <div id="gate-center-stage" class="relative z-20 w-full max-w-[400px] h-[72vh] max-h-[610px] flex flex-col items-center justify-center">
             <!-- Ornate Arch & Floral Garland SVG -->
             <svg class="absolute inset-0 w-full h-full pointer-events-none drop-shadow-xl" viewBox="0 0 400 580" preserveAspectRatio="none">
                 <defs>
@@ -371,7 +419,11 @@
 
             <!-- Gate Content -->
             <div class="relative z-20 flex flex-col items-center text-center px-6 mt-10">
-                <p class="text-xs tracking-[0.22em] text-taupe font-semibold mb-4">دعوة زفاف</p>
+                <div class="inline-flex items-center gap-2 bg-ivory/70 backdrop-blur-sm border border-gold-light/50 rounded-full px-4 py-1 mb-5 shadow-sm">
+                    <span class="w-1.5 h-1.5 rotate-45 bg-gold"></span>
+                    <p class="text-xs tracking-[0.18em] text-espresso font-bold">دعوة زفاف</p>
+                    <span class="w-1.5 h-1.5 rotate-45 bg-gold"></span>
+                </div>
 
                 <!-- Couple Names with Delicate Gold Underlines -->
                 <div class="flex items-center justify-center gap-4 sm:gap-5 mb-9">
@@ -405,11 +457,15 @@
                     <span>افتح الدعوة</span>
                     <span class="text-lg leading-none">←</span>
                 </button>
+
+                <p class="text-[11px] text-taupe/90 mt-4 font-medium">
+                    الخميس ١٧ ديسمبر ٢٠٢٦
+                </p>
             </div>
         </div>
 
         <!-- Bottom-Left Skip Pill Button -->
-        <div class="w-full max-w-[420px] flex justify-end">
+        <div class="relative z-20 w-full max-w-[420px] flex justify-end">
             <button
                 type="button"
                 onclick="openInvitation(false)"
@@ -432,8 +488,8 @@
             <div class="arch-card-inner px-5 sm:px-7 pt-10 pb-10 text-center flex flex-col items-center">
 
                 <!-- 1. Top Ornament: 8-Pointed Geometric Star (Rub el Hizb) -->
-                <div class="mb-4" aria-hidden="true">
-                    <svg class="w-14 h-14 text-gold" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.35">
+                <div class="mb-4 float-slow" aria-hidden="true">
+                    <svg class="w-14 h-14 text-gold drop-shadow-sm" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.35">
                         <!-- Square 1 -->
                         <rect x="14" y="14" width="36" height="36"/>
                         <!-- Square 2 rotated 45deg -->
@@ -568,13 +624,30 @@
                     </p>
                 </div>
 
+                <!-- 13. Add to Calendar Luxury Pill -->
+                <div class="mt-6">
+                    <button
+                        type="button"
+                        onclick="downloadCalendarEvent()"
+                        class="inline-flex items-center gap-2 bg-champagne-light/55 hover:bg-champagne-light border border-gold-light/70 text-espresso text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full shadow-sm hover:shadow transition-all active:scale-95"
+                    >
+                        <svg class="w-4 h-4 text-gold-dark shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                        <span>حفظ الموعد في التقويم</span>
+                    </button>
+                </div>
+
             </div>
         </article>
 
         <!-- =============================================================== -->
         <!-- SECTION 2: COUNTDOWN (العد التنازلي)                            -->
         <!-- =============================================================== -->
-        <section class="cream-card rounded-3xl p-2">
+        <section class="cream-card rounded-3xl p-2 reveal-on-scroll">
             <div class="cream-card-inner rounded-[20px] px-5 py-7 text-center">
                 <h3 class="font-ruqaa text-3xl text-espresso mb-1.5">
                     متبقي على موعد الفرح
@@ -613,7 +686,7 @@
         <!-- =============================================================== -->
         <!-- SECTION 3: GROOM'S PARTY (حفلة الشباب)                          -->
         <!-- =============================================================== -->
-        <section class="cream-card rounded-3xl p-2">
+        <section class="cream-card rounded-3xl p-2 reveal-on-scroll">
             <div class="cream-card-inner rounded-[20px] px-6 py-7 text-center">
                 <!-- Small Gold Ornament -->
                 <div class="flex items-center justify-center gap-2 mb-3" aria-hidden="true">
@@ -646,7 +719,7 @@
         <!-- =============================================================== -->
         <!-- SECTION 4: WISHES / GUESTBOOK (سجل التهاني والتبريكات)          -->
         <!-- =============================================================== -->
-        <section class="cream-card rounded-3xl p-2">
+        <section class="cream-card rounded-3xl p-2 reveal-on-scroll">
             <div class="cream-card-inner rounded-[20px] px-5 sm:px-6 py-7">
                 <div class="text-center mb-5">
                     <div class="flex items-center justify-center gap-2 mb-2.5" aria-hidden="true">
@@ -710,7 +783,7 @@
         <!-- =============================================================== -->
         <!-- SECTION 5: FOOTER & DESIGNER CREDIT                             -->
         <!-- =============================================================== -->
-        <footer class="cream-card rounded-3xl p-2 mt-4">
+        <footer class="cream-card rounded-3xl p-2 mt-4 reveal-on-scroll">
             <div class="cream-card-inner rounded-[20px] px-5 py-6 text-center flex flex-col items-center">
                 <!-- Delicate Gold Ornament Divider -->
                 <div class="flex items-center justify-center gap-2.5 w-3/4 mb-4" aria-hidden="true">
@@ -878,6 +951,7 @@
             const label = document.getElementById('audio-label');
             const iconPlay = document.getElementById('icon-play');
             const iconPause = document.getElementById('icon-pause');
+            if (!btn || !label || !iconPlay || !iconPause) return;
 
             if (isPlaying) {
                 btn.classList.add('is-playing');
@@ -1004,17 +1078,20 @@
             const main = document.getElementById('main-content');
             const replayWrap = document.getElementById('replay-btn-wrap');
 
-            gate.classList.add('gate-open');
-            main.classList.remove('opacity-0');
-            replayWrap.classList.remove('opacity-0', 'pointer-events-none');
+            if (gate) gate.classList.add('gate-open');
+            if (main) main.classList.remove('opacity-0');
+            if (replayWrap) replayWrap.classList.remove('opacity-0', 'pointer-events-none');
+
+            // Trigger celebratory golden sparkle burst
+            triggerGoldBurst(window.innerWidth / 2, window.innerHeight * 0.42, 36);
 
             if (shouldPlayAudio && !isPlaying && !userManuallyPaused) {
                 playAudio(false);
             }
 
             setTimeout(() => {
-                gate.style.display = 'none';
-            }, 900);
+                if (gate) gate.style.display = 'none';
+            }, 1300);
         }
 
         function replayGate() {
@@ -1022,11 +1099,13 @@
             const replayWrap = document.getElementById('replay-btn-wrap');
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
-            gate.style.display = 'flex';
-            // Force reflow so transition plays cleanly
-            void gate.offsetWidth;
-            gate.classList.remove('gate-open');
-            replayWrap.classList.add('opacity-0', 'pointer-events-none');
+            if (gate) {
+                gate.style.display = 'flex';
+                // Force reflow so transition plays cleanly
+                void gate.offsetWidth;
+                gate.classList.remove('gate-open');
+            }
+            if (replayWrap) replayWrap.classList.add('opacity-0', 'pointer-events-none');
         }
 
         // -----------------------------------------------------------------
@@ -1141,14 +1220,178 @@
         // -----------------------------------------------------------------
         // 6. INITIALIZE
         // -----------------------------------------------------------------
+        // 6. SAVE TO CALENDAR (.ICS DOWNLOAD)
+        // -----------------------------------------------------------------
+        function downloadCalendarEvent() {
+            const icsLines = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Wedding Invitation//Ibrahim & Lama//AR',
+                'BEGIN:VEVENT',
+                'DTSTART:20261217T140000Z',
+                'DTEND:20261217T180000Z',
+                'SUMMARY:حفل زفاف إبراهيم & لمى',
+                'DESCRIPTION:يتشرف آل الكحلوت وآل عليان بدعوتكم لحضور حفل زفاف نجليهما إبراهيم ولمى - بحضوركم تكتمل فرحتنا.',
+                'LOCATION:صالة وشاليه تشيلو هاوس - مقابل مدرسة البراق - اللبابيدي',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            try {
+                const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'ibrahim-lama-wedding.ics';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                showToast('تم تحميل ملف الموعد بنجاح لإضافته إلى التقويم.', 4000);
+            } catch (e) {
+                showToast('تعذر تحميل ملف التقويم على هذا المتصفح.', 3500);
+            }
+        }
+
+        // -----------------------------------------------------------------
+        // 7. AMBIENT FLOATING GOLD PARTICLES & CELEBRATION BURST
+        // -----------------------------------------------------------------
+        let burstParticles = [];
+
+        function triggerGoldBurst(originX, originY, count = 28) {
+            const colors = ['#d4af68', '#f5dfa2', '#b8924a', '#ffffff', '#e6b8b0'];
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                const speed = 1.6 + Math.random() * 4.2;
+                burstParticles.push({
+                    x: originX,
+                    y: originY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1.5,
+                    size: 2 + Math.random() * 3.5,
+                    alpha: 1,
+                    decay: 0.014 + Math.random() * 0.012,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+        }
+
+        function initParticles() {
+            const canvas = document.getElementById('gold-particles');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let width = 0;
+            let height = 0;
+            let ambient = [];
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                const count = Math.min(34, Math.max(16, Math.floor(width / 22)));
+                ambient = Array.from({ length: count }, () => ({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: 1 + Math.random() * 2.2,
+                    vy: -0.18 - Math.random() * 0.35,
+                    vx: (Math.random() - 0.5) * 0.25,
+                    phase: Math.random() * Math.PI * 2
+                }));
+            }
+
+            resize();
+            window.addEventListener('resize', resize);
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+
+                // Draw slow ambient floating gold dust
+                for (let i = 0; i < ambient.length; i++) {
+                    const p = ambient[i];
+                    p.y += p.vy;
+                    p.x += p.vx + Math.sin(p.phase) * 0.12;
+                    p.phase += 0.015;
+
+                    if (p.y < -10) {
+                        p.y = height + 10;
+                        p.x = Math.random() * width;
+                    }
+                    if (p.x < -10) p.x = width + 10;
+                    if (p.x > width + 10) p.x = -10;
+
+                    const alpha = 0.22 + 0.32 * Math.abs(Math.sin(p.phase));
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(212, 175, 104, ${alpha.toFixed(2)})`;
+                    ctx.fill();
+                }
+
+                // Draw celebration burst particles
+                for (let i = burstParticles.length - 1; i >= 0; i--) {
+                    const b = burstParticles[i];
+                    b.x += b.vx;
+                    b.y += b.vy;
+                    b.vy += 0.06; // subtle gravity
+                    b.alpha -= b.decay;
+
+                    if (b.alpha <= 0) {
+                        burstParticles.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, b.alpha);
+                    ctx.fillStyle = b.color;
+                    ctx.beginPath();
+                    ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // -----------------------------------------------------------------
+        // 8. SCROLL-REVEAL INTERSECTION OBSERVER
+        // -----------------------------------------------------------------
+        function initScrollReveal() {
+            const items = document.querySelectorAll('.reveal-on-scroll');
+            if (!('IntersectionObserver' in window)) {
+                items.forEach(el => el.classList.add('is-visible'));
+                return;
+            }
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            items.forEach(el => observer.observe(el));
+        }
+
+        // Add subtle celebration burst on guestbook wish submission
+        document.getElementById('wish-form').addEventListener('submit', () => {
+            triggerGoldBurst(window.innerWidth / 2, window.innerHeight * 0.65, 22);
+        });
+
+        // -----------------------------------------------------------------
+        // 9. INITIALIZE
+        // -----------------------------------------------------------------
         document.addEventListener('DOMContentLoaded', () => {
             updateCountdown();
             setInterval(updateCountdown, 1000);
             renderWishes();
+            initScrollReveal();
             playAudio(true);
         });
 
         window.addEventListener('load', () => {
+            initParticles();
             if (!isPlaying && !userManuallyPaused) {
                 playAudio(true);
             }
