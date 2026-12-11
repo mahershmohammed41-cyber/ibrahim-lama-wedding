@@ -168,9 +168,7 @@
     <!-- =================================================================== -->
     <!-- HTML5 AUDIO ELEMENT FOR HUSSAIN AL JASSMI - "ادخلي عمري"            -->
     <!-- =================================================================== -->
-    <audio id="weddingSong" loop preload="auto">
-        <source src="song.mp3" type="audio/mpeg">
-    </audio>
+    <audio id="bg-music" src="song.mp3" autoplay loop playsinline preload="auto"></audio>
 
     <!-- =================================================================== -->
     <!-- DECORATIVE FLORAL TOP CORNERS (BACKGROUND)                          -->
@@ -761,33 +759,44 @@
     <!-- =================================================================== -->
     <script>
         // -----------------------------------------------------------------
-        // 1. TOAST NOTIFICATION
+        // 1. TOAST NOTIFICATION HELPERS
         // -----------------------------------------------------------------
         let toastTimer = null;
-        function showToast(message, duration = 6500) {
+
+        function showToast(message, duration = 4500) {
             const box = document.getElementById('toast-box');
-            const textEl = document.getElementById('toast-text');
-            textEl.textContent = message;
+            const text = document.getElementById('toast-text');
+            if (!box || !text) return;
+
+            text.textContent = message;
             box.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+            box.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+
             clearTimeout(toastTimer);
-            if (duration > 0) {
-                toastTimer = setTimeout(hideToast, duration);
-            }
+            toastTimer = setTimeout(hideToast, duration);
         }
+
         function hideToast() {
             const box = document.getElementById('toast-box');
+            if (!box) return;
+
+            clearTimeout(toastTimer);
             box.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+            box.classList.remove('opacity-100', 'translate-y-0', 'pointer-events-auto');
         }
 
         // -----------------------------------------------------------------
-        // 2. AUDIO SYSTEM: <audio id="weddingSong"> + WEB AUDIO FALLBACK
+        // 2. AUDIO SYSTEM: AUTOPLAY <audio id="bg-music"> + ERROR FALLBACK
         // -----------------------------------------------------------------
-        const songEl = document.getElementById('weddingSong');
+        const songEl = document.getElementById('bg-music');
         let isPlaying = false;
+        let songLoadFailed = false;
         let usingFallback = false;
         let fallbackNotified = false;
+        let userManuallyPaused = false;
+        let unlockListenersAttached = false;
 
-        // Web Audio API gentle romantic chord progression fallback
+        // Web Audio API gentle romantic chord progression fallback (only if song.mp3 fails to load)
         let audioCtx = null;
         let fallbackTimer = null;
         let chordStep = 0;
@@ -880,36 +889,98 @@
             }
         }
 
-        function playAudio() {
-            if (usingFallback) {
-                startFallbackAudio();
+        function removeUnlockListeners() {
+            if (!unlockListenersAttached) return;
+            unlockListenersAttached = false;
+            document.removeEventListener('click', handleFirstInteraction, true);
+            document.removeEventListener('touchstart', handleFirstInteraction, true);
+            document.removeEventListener('pointerdown', handleFirstInteraction, true);
+        }
+
+        function handleFirstInteraction(e) {
+            removeUnlockListeners();
+            // If user tapped the audio pill directly, toggleAudio() will handle it
+            if (e && e.target && e.target.closest('#audio-pill-btn')) return;
+            if (!isPlaying && !userManuallyPaused) {
+                playAudio(false);
+            }
+        }
+
+        function attachUnlockListeners() {
+            if (unlockListenersAttached || isPlaying || userManuallyPaused) return;
+            unlockListenersAttached = true;
+            document.addEventListener('click', handleFirstInteraction, { capture: true, once: true });
+            document.addEventListener('touchstart', handleFirstInteraction, { capture: true, once: true });
+            document.addEventListener('pointerdown', handleFirstInteraction, { capture: true, once: true });
+        }
+
+        function playAudio(isAutoAttempt = false) {
+            if (songLoadFailed) {
+                if (!isAutoAttempt) {
+                    startFallbackAudio();
+                } else {
+                    attachUnlockListeners();
+                }
                 return;
             }
+
             const playPromise = songEl.play();
             if (playPromise !== undefined) {
                 playPromise
                     .then(() => {
+                        usingFallback = false;
                         isPlaying = true;
+                        removeUnlockListeners();
                         updateAudioUI();
                     })
-                    .catch(() => {
-                        // song.mp3 missing or blocked -> smoothly switch to fallback
-                        startFallbackAudio();
+                    .catch((err) => {
+                        // Only switch to fallback chime if song.mp3 actually failed to load
+                        if (songLoadFailed || songEl.error || (err && err.name === 'NotSupportedError')) {
+                            songLoadFailed = true;
+                            if (!isAutoAttempt) {
+                                startFallbackAudio();
+                            } else {
+                                attachUnlockListeners();
+                            }
+                        } else {
+                            // Autoplay blocked by browser policy -> start on first tap anywhere
+                            isPlaying = false;
+                            updateAudioUI();
+                            attachUnlockListeners();
+                        }
                     });
             }
         }
 
         function toggleAudio() {
+            removeUnlockListeners();
             if (isPlaying) {
+                userManuallyPaused = true;
                 stopAllAudio();
             } else {
-                playAudio();
+                userManuallyPaused = false;
+                playAudio(false);
             }
         }
 
-        // If song.mp3 fails to load at the network level
+        // Sync top-left button state with actual <audio> playback events
+        songEl.addEventListener('play', () => {
+            usingFallback = false;
+            isPlaying = true;
+            removeUnlockListeners();
+            updateAudioUI();
+        });
+
+        songEl.addEventListener('pause', () => {
+            if (!usingFallback) {
+                isPlaying = false;
+                updateAudioUI();
+            }
+        });
+
+        // Mark song as failed ONLY on actual 404 / network / decode error
         songEl.addEventListener('error', () => {
-            usingFallback = true;
+            songLoadFailed = true;
         });
 
         // -----------------------------------------------------------------
@@ -1061,6 +1132,13 @@
             updateCountdown();
             setInterval(updateCountdown, 1000);
             renderWishes();
+            playAudio(true);
+        });
+
+        window.addEventListener('load', () => {
+            if (!isPlaying && !userManuallyPaused) {
+                playAudio(true);
+            }
         });
     </script>
 </body>
