@@ -168,7 +168,7 @@
     <!-- =================================================================== -->
     <!-- HTML5 AUDIO ELEMENT FOR HUSSAIN AL JASSMI - "ادخلي عمري"            -->
     <!-- =================================================================== -->
-    <audio id="bg-music" src="song.mp3" autoplay loop playsinline preload="auto"></audio>
+    <audio id="bg-music" src="song.mp3" loop playsinline preload="auto"></audio>
 
     <!-- =================================================================== -->
     <!-- DECORATIVE FLORAL TOP CORNERS (BACKGROUND)                          -->
@@ -790,6 +790,7 @@
         // -----------------------------------------------------------------
         const songEl = document.getElementById('bg-music');
         let isPlaying = false;
+        let playAttemptInFlight = false;
         let songLoadFailed = false;
         let usingFallback = false;
         let fallbackNotified = false;
@@ -841,6 +842,7 @@
                 }
                 usingFallback = true;
                 isPlaying = true;
+                removeUnlockListeners();
                 updateAudioUI();
 
                 const loopChords = () => {
@@ -863,6 +865,7 @@
 
         function stopAllAudio() {
             isPlaying = false;
+            playAttemptInFlight = false;
             clearTimeout(fallbackTimer);
             try {
                 songEl.pause();
@@ -893,13 +896,11 @@
             if (!unlockListenersAttached) return;
             unlockListenersAttached = false;
             document.removeEventListener('click', handleFirstInteraction, true);
-            document.removeEventListener('touchstart', handleFirstInteraction, true);
-            document.removeEventListener('pointerdown', handleFirstInteraction, true);
+            document.removeEventListener('touchend', handleFirstInteraction, true);
         }
 
         function handleFirstInteraction(e) {
-            removeUnlockListeners();
-            // If user tapped the audio pill directly, toggleAudio() will handle it
+            // Let the audio pill button's own onclick handler manage playback
             if (e && e.target && e.target.closest('#audio-pill-btn')) return;
             if (!isPlaying && !userManuallyPaused) {
                 playAudio(false);
@@ -909,13 +910,15 @@
         function attachUnlockListeners() {
             if (unlockListenersAttached || isPlaying || userManuallyPaused) return;
             unlockListenersAttached = true;
-            document.addEventListener('click', handleFirstInteraction, { capture: true, once: true });
-            document.addEventListener('touchstart', handleFirstInteraction, { capture: true, once: true });
-            document.addEventListener('pointerdown', handleFirstInteraction, { capture: true, once: true });
+            // Use click and touchend (standard user-activation events on mobile & desktop)
+            document.addEventListener('click', handleFirstInteraction, { capture: true });
+            document.addEventListener('touchend', handleFirstInteraction, { capture: true });
         }
 
         function playAudio(isAutoAttempt = false) {
-            if (songLoadFailed) {
+            if (isPlaying || playAttemptInFlight) return;
+
+            if (songLoadFailed && songEl.error && songEl.error.code === 4) {
                 if (!isAutoAttempt) {
                     startFallbackAudio();
                 } else {
@@ -924,18 +927,24 @@
                 return;
             }
 
+            playAttemptInFlight = true;
+            songEl.muted = false;
+            songEl.volume = 1;
+
             const playPromise = songEl.play();
             if (playPromise !== undefined) {
                 playPromise
                     .then(() => {
+                        playAttemptInFlight = false;
                         usingFallback = false;
                         isPlaying = true;
                         removeUnlockListeners();
                         updateAudioUI();
                     })
                     .catch((err) => {
-                        // Only switch to fallback chime if song.mp3 actually failed to load
-                        if (songLoadFailed || songEl.error || (err && err.name === 'NotSupportedError')) {
+                        playAttemptInFlight = false;
+                        // Only switch to fallback chime if song.mp3 is truly missing or unsupported
+                        if (songLoadFailed || (songEl.error && songEl.error.code === 4) || (err && err.name === 'NotSupportedError')) {
                             songLoadFailed = true;
                             if (!isAutoAttempt) {
                                 startFallbackAudio();
@@ -943,18 +952,20 @@
                                 attachUnlockListeners();
                             }
                         } else {
-                            // Autoplay blocked by browser policy -> start on first tap anywhere
+                            // Autoplay blocked by browser policy -> wait for a valid tap/click
                             isPlaying = false;
                             updateAudioUI();
                             attachUnlockListeners();
                         }
                     });
+            } else {
+                playAttemptInFlight = false;
             }
         }
 
         function toggleAudio() {
             removeUnlockListeners();
-            if (isPlaying) {
+            if (isPlaying || !songEl.paused) {
                 userManuallyPaused = true;
                 stopAllAudio();
             } else {
@@ -967,6 +978,7 @@
         songEl.addEventListener('play', () => {
             usingFallback = false;
             isPlaying = true;
+            playAttemptInFlight = false;
             removeUnlockListeners();
             updateAudioUI();
         });
@@ -978,9 +990,10 @@
             }
         });
 
-        // Mark song as failed ONLY on actual 404 / network / decode error
+        // Mark song as failed ONLY on actual 404 / unsupported source error
         songEl.addEventListener('error', () => {
             songLoadFailed = true;
+            playAttemptInFlight = false;
         });
 
         // -----------------------------------------------------------------
@@ -995,8 +1008,8 @@
             main.classList.remove('opacity-0');
             replayWrap.classList.remove('opacity-0', 'pointer-events-none');
 
-            if (shouldPlayAudio && !isPlaying) {
-                playAudio();
+            if (shouldPlayAudio && !isPlaying && !userManuallyPaused) {
+                playAudio(false);
             }
 
             setTimeout(() => {
